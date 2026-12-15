@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/rudderlabs/bing-ads-go-sdk/compare/v0.3.0...v0.3.1) (2026-12-15)
+
+
+### Miscellaneous
+
+* **ci:** remove pr-description-enforcer workflow ([#34](https://github.com/rudderlabs/bing-ads-go-sdk/issues/34)) ([2a82b96](https://github.com/rudderlabs/bing-ads-go-sdk/commit/2a82b968ee9450a0129afeaa60aa5bcaa4daca82))
+
 ## [0.3.0](https://github.com/rudderlabs/bing-ads-go-sdk/compare/v0.2.3...v0.3.0) (2026-11-13)
 
 
