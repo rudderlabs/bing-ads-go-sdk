@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "f8338678f8441702b43bfa5e96b15d168028e93d",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "pull-request-title-pattern": "chore: release ${version}",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "changelog-sections": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Bug Fixes" },
+    { "type": "perf", "section": "Performance Improvements" },
+    { "type": "revert", "section": "Reverts" },
+    { "type": "refactor", "section": "Miscellaneous" },
+    { "type": "chore", "section": "Miscellaneous" },
+    { "type": "build", "section": "Miscellaneous" },
+    { "type": "ci", "section": "Continuous Integration", "hidden": true },
+    { "type": "test", "section": "Tests", "hidden": true },
+    { "type": "docs", "section": "Documentation", "hidden": true },
+    { "type": "doc", "section": "Documentation", "hidden": true }
+  ],
+  "packages": {
+    ".": {
+      "release-type": "go",
+      "package-name": "bing-ads-go-sdk"
+    }
+  }
+}

@@ -1,37 +1,76 @@
 name: tests
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
-permissions:
-  contents: read
+    types: [opened, reopened, synchronize]
+  merge_group:
+
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   unit:
     name: Unit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # actions/checkout
     steps:
-    - name: Harden the runner (Audit all outbound calls)
-      uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594 # v2.16.0
-      with:
-        egress-policy: audit
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        with:
+          egress-policy: audit
 
-    - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3.6.0
-    - uses: actions/setup-go@be3c94b385c4f180051c996d336f57a34c397495 # v3.6.1
-      with:
-        go-version-file: go.mod
-        cache: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
 
-    - run: go version
-    - run: go mod download # Not required, used to segregate module download vs test times
-    - run: make test-with-coverage
-    - name: Upload coverage reports to Codecov
-      uses: codecov/codecov-action@ab904c41d6ece82784817410c45d8b8c02684457 # v3.1.6
-      with:
-        token: ${{ secrets.CODECOV_TOKEN }}
-        files: ./coverage.txt
+      - run: go mod download
+      - run: go vet ./...
+      - run: go run gotest.tools/gotestsum@v1.8.2 --format pkgname-and-test-fails -- -race -count=1 -shuffle=on -coverprofile=coverage.txt -vet=all ./...
+      - run: go tool cover -html=coverage.txt -o "$RUNNER_TEMP/coverage.html"
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage.txt
+          disable_search: true
+
+  generate:
+    name: Correct generated files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # actions/checkout
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Check module files
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+      - name: Check Go formatting
+        run: |
+          unformatted="$(go run mvdan.cc/gofumpt@v0.6.0 -extra -l .)"
+          if [ -n "$unformatted" ]; then
+            printf 'Run make fmt to format the following files:\n%s\n' "$unformatted"
+            exit 1
+          fi

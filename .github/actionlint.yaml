@@ -1,0 +1,6 @@
+self-hosted-runner:
+  labels:
+    - arc-amd64
+    - arc-arm64
+config-variables:
+  - RELEASE_APP_CLIENT_ID

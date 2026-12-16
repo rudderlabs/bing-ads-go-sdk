@@ -11,11 +11,12 @@ on:
       - converted_to_draft
       - ready_for_review
       - synchronize
+  merge_group:
 
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,7 +28,7 @@ jobs:
     permissions: {}
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@fa2e9d605c4eeb9fcad4c99c224cee0c6c7f3594 # v2.16.0
+        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
         with:
           egress-policy: audit
 
@@ -40,9 +41,15 @@ jobs:
             refactor
             exp
             doc
+            docs
+            ci
+            build
             test
+            perf
+            revert
           scopes: |
             core
+            deps
             multi-tenant
             tooling
             gateway
