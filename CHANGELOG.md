@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/rudderlabs/bing-ads-go-sdk/compare/v0.3.1...v0.3.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** move golang.org/x/oauth2 to a fixed version and follow the CI standard ([#36](https://github.com/rudderlabs/bing-ads-go-sdk/issues/36)) ([ae4e35f](https://github.com/rudderlabs/bing-ads-go-sdk/commit/ae4e35f9db8c3260496a72365b2518a6da16506c))
+
 ## [0.3.1](https://github.com/rudderlabs/bing-ads-go-sdk/compare/v0.3.0...v0.3.1) (2026-12-15)
 
 
