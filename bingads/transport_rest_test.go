@@ -47,7 +47,7 @@ func newRESTService(server *httptest.Server) *BulkService {
 		DeveloperToken: "developer-token",
 		TokenSource:    oauth2.StaticTokenSource(&oauth2.Token{AccessToken: testAccessToken}),
 		HTTPClient:     server.Client(),
-	}, WithProtocol(ProtocolREST), WithRESTBaseURL(server.URL))
+	}, WithRESTBaseURL(server.URL))
 }
 
 func requireRequest(t *testing.T, fake *fakeBingREST, wantPath, wantBody string) {
@@ -287,7 +287,7 @@ func TestRESTReadFailureKeepsStatus(t *testing.T) {
 }
 
 func TestRESTRequiresTokenSource(t *testing.T) {
-	service := NewBulkService(&Session{}, WithProtocol(ProtocolREST))
+	service := NewBulkService(&Session{})
 
 	_, err := service.GetBulkUploadUrl()
 

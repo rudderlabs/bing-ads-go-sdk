@@ -1,7 +1,6 @@
 package bingads
 
 import (
-	"encoding/xml"
 	"fmt"
 	"strings"
 	"unicode/utf8"
@@ -62,32 +61,23 @@ func (b baseError) OrigErr() error {
 }
 
 type AdApiError struct {
-	Code      int64  `xml:"AdApiError>Code"`
-	Details   string `xml:"AdApiError>Details"`
-	ErrorCode string `xml:"AdApiError>ErrorCode"`
-	Message   string `xml:"AdApiError>Message"`
+	Code      int64
+	Details   string
+	ErrorCode string
+	Message   string
 }
 
 type OperationError struct {
-	Code      int64  `xml:"OperationError>Code" json:"Code"`
-	Details   string `xml:"OperationError>Details" json:"Details"`
-	ErrorCode string `xml:"OperationError>ErrorCode" json:"ErrorCode"`
-	Message   string `xml:"OperationError>Message" json:"Message"`
-}
-
-type Fault struct {
-	FaultCode   string `xml:"faultcode"`
-	FaultString string `xml:"faultstring"`
-	Detail      struct {
-		XMLName xml.Name   `xml:"detail"`
-		Errors  ErrorsType `xml:",any"`
-	}
+	Code      int64  `json:"Code"`
+	Details   string `json:"Details"`
+	ErrorCode string `json:"ErrorCode"`
+	Message   string `json:"Message"`
 }
 
 type ErrorsType struct {
-	TrackingId      string           `xml:"TrackingId"`
-	AdApiErrors     []AdApiError     `xml:"Errors"`
-	OperationErrors []OperationError `xml:"OperationErrors"`
+	TrackingId      string
+	AdApiErrors     []AdApiError
+	OperationErrors []OperationError
 }
 
 func (f *ErrorsType) Error() string {

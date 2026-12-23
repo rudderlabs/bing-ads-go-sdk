@@ -3,7 +3,6 @@ package bingads
 import (
 	"bytes"
 	"encoding/json"
-	"encoding/xml"
 	"fmt"
 	"io"
 	"mime/multipart"
@@ -13,35 +12,15 @@ import (
 	"strconv"
 )
 
-// Protocol selects the Bing Ads bulk API used for upload URL and status calls.
-type Protocol string
-
-const (
-	// Deprecated: Microsoft removes SOAP on 2027-01-31.
-	ProtocolSOAP Protocol = "soap"
-	ProtocolREST Protocol = "rest"
-)
-
 const defaultRESTBaseURL = "https://bulk.api.bingads.microsoft.com"
 
-type bulkTransport interface {
-	getBulkUploadURL(accountID int64, responseMode string) (*GetBulkUploadUrlResponse, error)
-	getBulkUploadStatus(requestID string) (*GetBulkUploadStatusResponse, error)
-}
-
+// BulkService calls the Bing Ads Bulk API over REST. Session.TokenSource (OAuth) is required.
 type BulkService struct {
-	Endpoint    string
 	Session     *Session
-	protocol    Protocol
 	restBaseURL string
 }
 
 type BulkServiceOption func(*BulkService)
-
-// WithProtocol sets the protocol; the default is ProtocolSOAP. ProtocolREST needs Session.TokenSource (OAuth).
-func WithProtocol(p Protocol) BulkServiceOption {
-	return func(b *BulkService) { b.protocol = p }
-}
 
 // WithRESTBaseURL overrides the REST host, for example the sandbox or a test server.
 func WithRESTBaseURL(u string) BulkServiceOption {
@@ -50,9 +29,7 @@ func WithRESTBaseURL(u string) BulkServiceOption {
 
 func NewBulkService(session *Session, opts ...BulkServiceOption) *BulkService {
 	b := &BulkService{
-		Endpoint:    "https://bulk.api.bingads.microsoft.com/Api/Advertiser/CampaignManagement/v13/BulkService.svc",
 		Session:     session,
-		protocol:    ProtocolSOAP,
 		restBaseURL: defaultRESTBaseURL,
 	}
 	for _, opt := range opts {
@@ -61,41 +38,30 @@ func NewBulkService(session *Session, opts ...BulkServiceOption) *BulkService {
 	return b
 }
 
-func (c *BulkService) transport() bulkTransport {
-	if c.protocol == ProtocolREST {
-		return &restBulkTransport{session: c.Session, baseURL: c.restBaseURL}
-	}
-	return &soapBulkTransport{session: c.Session, endpoint: c.Endpoint}
+func (c *BulkService) transport() *restBulkTransport {
+	return &restBulkTransport{session: c.Session, baseURL: c.restBaseURL}
 }
 
 type GetBulkUploadUrlRequest struct {
-	XMLName      xml.Name `xml:"GetBulkUploadUrlRequest" json:"-"`
-	NS           string   `xml:"xmlns,attr" json:"-"`
-	AccountId    int64    `xml:"AccountId" json:"AccountId"`
-	ResponseMode string   `xml:"ResponseMode" json:"ResponseMode"`
+	AccountId    int64  `json:"AccountId"`
+	ResponseMode string `json:"ResponseMode"`
 }
 
 type GetBulkUploadUrlResponse struct {
-	UploadUrl string `xml:"UploadUrl" json:"UploadUrl"`
-	RequestId string `xml:"RequestId" json:"RequestId"`
+	UploadUrl string `json:"UploadUrl"`
+	RequestId string `json:"RequestId"`
 }
 
 type GetBulkUploadStatusRequest struct {
-	XMLName   xml.Name `xml:"GetBulkUploadStatusRequest" json:"-"`
-	NS        string   `xml:"xmlns,attr" json:"-"`
-	RequestId string   `xml:"RequestId" json:"RequestId"`
+	RequestId string `json:"RequestId"`
 }
 
 type GetBulkUploadStatusResponse struct {
-	XMLName         xml.Name `xml:"GetBulkUploadStatusResponse" json:"-"`
-	NS              string   `xml:"xmlns,attr" json:"-"`
-	PercentComplete int64    `xml:"PercentComplete" json:"PercentComplete"`
-	RequestStatus   string   `xml:"RequestStatus" json:"RequestStatus"`
-	ResultFileUrl   string   `xml:"ResultFileUrl" json:"ResultFileUrl"`
-	// Errors is the SOAP fault detail; REST never sets it.
-	Errors ErrorsType `xml:"ErrorsType" json:"-"`
-	// ProcessingErrors is the REST response's Errors: problems found while processing the uploaded file.
-	ProcessingErrors []OperationError `xml:"-" json:"Errors"`
+	PercentComplete int64  `json:"PercentComplete"`
+	RequestStatus   string `json:"RequestStatus"`
+	ResultFileUrl   string `json:"ResultFileUrl"`
+	// ProcessingErrors is the response's Errors: problems found while processing the uploaded file.
+	ProcessingErrors []OperationError `json:"Errors"`
 }
 
 // GetBulkUploadUrl gets the URL and request ID for a bulk upload.
