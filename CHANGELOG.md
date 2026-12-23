@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/rudderlabs/bing-ads-go-sdk/compare/v0.3.2...v0.4.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* Protocol, ProtocolSOAP, ProtocolREST, WithProtocol, BulkService.Endpoint, Session.SendRequest, Session.Username/Password, the SOAP envelope types, Fault, EnvelopeNamespace, BingNamespace and GetBulkUploadStatusResponse.Errors are removed.
+
+### Features
+
+* remove SOAP transport ([#33](https://github.com/rudderlabs/bing-ads-go-sdk/issues/33)) ([f2478bc](https://github.com/rudderlabs/bing-ads-go-sdk/commit/f2478bc41fa92812ae8f2f540c95ff02b8b3d370))
+
 ## [0.3.2](https://github.com/rudderlabs/bing-ads-go-sdk/compare/v0.3.1...v0.3.2) (2026-12-16)
 
 
